@@ -81,5 +81,10 @@ class SingleInstance:
             except OSError:
                 return
             with conn:
-                if conn.recv(16).startswith(self.SHOW_COMMAND):
+                conn.settimeout(2)
+                try:
+                    data = conn.recv(16)
+                except OSError:
+                    continue
+                if data.startswith(self.SHOW_COMMAND):
                     on_show()

@@ -42,8 +42,11 @@ class ConfigStore:
                 continue
             if name in ("plus", "minus") and isinstance(value, dict):
                 current = settings.binding(name)
-                setattr(settings, name, ButtonBinding(value.get("key", current.key), value.get("mode", current.mode)))
-            else:
+                key = value.get("key", current.key)
+                mode = value.get("mode", current.mode)
+                if isinstance(key, str) and isinstance(mode, str):
+                    setattr(settings, name, ButtonBinding(key, mode))
+            elif isinstance(value, type(getattr(settings, name))):
                 setattr(settings, name, value)
         return settings
 
