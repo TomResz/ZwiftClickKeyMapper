@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Pyflakes
+        run: python -m pyflakes main.py zwiftclick
+
+      - name: Smoke test (UI on simulated events)
+        run: python tests/smoke_test.py
+
+      - name: Generate icon if missing
+        shell: pwsh
+        run: if (-not (Test-Path icon.ico)) { python make_icon.py }
+
+      - name: Build exe
+        run: >
+          pyinstaller --noconfirm --onefile --windowed --name ZwiftClickMapper
+          --icon icon.ico --add-data "icon.ico;."
+          --collect-all bleak --collect-all winrt --collect-all customtkinter --collect-all pystray
+          main.py
+
+      - name: Check that exe starts
+        shell: pwsh
+        run: |
+          $p = Start-Process dist\ZwiftClickMapper.exe -PassThru
+          Start-Sleep -Seconds 10
+          if ($p.HasExited) { throw "exe exited early with code $($p.ExitCode)" }
+          taskkill /F /T /PID $p.Id | Out-Null
+          Write-Host "exe started and stayed alive for 10 s"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ZwiftClickMapper-exe
+          path: dist/ZwiftClickMapper.exe
+          if-no-files-found: error
+          retention-days: 14
