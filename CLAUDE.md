@@ -103,7 +103,10 @@ A real connection to a Click cannot be tested automatically. So far only BLE sca
 
 - `.github/workflows/ci.yml`: pyflakes, `tests/smoke_test.py`, exe build, exe start check, `ZwiftClickMapper-exe` artifact. Also called by the release workflow (`workflow_call`).
 - `.github/workflows/release.yml`: on a `vX.Y.Z` tag (or manually) runs CI and creates a GitHub Release with the exe and `.sha256`. The version comes from `__version__` in `zwiftclick/__init__.py`; the tag must equal `v<__version__>`.
-- New release: bump `__version__`, commit, `git tag vX.Y.Z`, `git push origin vX.Y.Z`.
+- `.github/workflows/codeql.yml`: CodeQL for Python (weekly, push, PR). `.github/dependabot.yml`: weekly updates for Actions and pip.
+- New release: bump `__version__`, commit, `git tag vX.Y.Z`, `git push origin vX.Y.Z`. The released commit must be on `main`; the release includes a build provenance attestation.
+- Hardening rules: pin every action to a full commit SHA (with a `# vX.Y.Z` trailer), keep `permissions: {}` at workflow level and grant per job, use `persist-credentials: false`, pass `${{ }}` values to shell scripts through `env:`.
+- Dependencies: edit `requirements.in`, then run `pip-compile --generate-hashes --allow-unsafe --strip-extras --output-file requirements.txt requirements.in` (Python 3.12, Windows). CI installs with `--require-hashes`.
 - The smoke test opens a real Tk window, so it works on `windows-latest` only while the runner has a desktop. If CI fails, start with that step.
 
 ## Pitfalls

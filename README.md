@@ -58,9 +58,29 @@ To build the exe yourself, run `build.bat`. The result is `dist\ZwiftClickMapper
 GitHub Actions builds and publishes releases:
 
 - `ci.yml` runs on pushes to `main` and on pull requests: pyflakes, a UI smoke test, the exe build and a check that the exe starts.
-- `release.yml` runs CI and publishes a GitHub Release with the exe and its SHA-256 checksum. The version is read from `zwiftclick/__init__.py`.
+- `release.yml` runs CI and publishes a GitHub Release with the exe, its SHA-256 checksum and a build provenance attestation. The version is read from `zwiftclick/__init__.py`, and only commits that are on `main` can be released.
+- `codeql.yml` runs CodeQL static analysis weekly and on pushes and pull requests.
 
-To cut a release: bump `__version__`, commit and push, then `git tag vX.Y.Z` and `git push origin vX.Y.Z`. The workflow can also be started manually from the Actions tab, in which case the tag is created automatically.
+To cut a release: bump `__version__`, commit and push, then `git tag vX.Y.Z` and `git push origin vX.Y.Z`. The workflow can also be started manually from the Actions tab (on `main`), in which case the tag is created automatically.
+
+### Verifying a download
+
+```powershell
+gh attestation verify ZwiftClickMapper-vX.Y.Z-windows-x64.exe --repo TomResz/ZwiftClick
+```
+
+This confirms the file was built from this repository by the release workflow. The `.sha256` file next to each release asset can be checked with `Get-FileHash`.
+
+## Supply chain
+
+- All GitHub Actions are pinned to full commit SHAs and updated by Dependabot.
+- Python dependencies are pinned with hashes. Edit `requirements.in`, then regenerate the lock file:
+  ```powershell
+  pip-compile --generate-hashes --allow-unsafe --strip-extras --output-file requirements.txt requirements.in
+  ```
+- Workflows run with minimal token permissions, and release scripts receive context values through environment variables, not inline expressions.
+
+See [SECURITY.md](SECURITY.md) for how to report a vulnerability.
 
 ## License
 
