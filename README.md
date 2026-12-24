@@ -62,6 +62,10 @@ GitHub Actions builds and publishes releases:
 
 To cut a release: bump `__version__`, commit and push, then `git tag vX.Y.Z` and `git push origin vX.Y.Z`. The workflow can also be started manually from the Actions tab, in which case the tag is created automatically.
 
+## License
+
+Released under the [MIT License](LICENSE).
+
 ## Disclaimer
 
 This is an independent project. It is not affiliated with or endorsed by Zwift, Inc. Zwift and Zwift Click are trademarks of their respective owners.
