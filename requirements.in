@@ -3,4 +3,4 @@ customtkinter==6.0.0
 pillow==13.0.0
 pystray==0.19.5
 pyinstaller==6.22.3
-pyflakes==3.4.0
+pyflakes==4.1.0
